@@ -4,6 +4,31 @@ Firmware pengendali suhu berbasis ESP32 dengan kontrol PID (time-proportioning k
 
 Dibuat untuk Project #2 Sistem Mikroprosesor oleh Randall S. & Akira Kenji T.
 
+## Arsitektur
+
+```mermaid
+flowchart LR
+    SENSOR["Sensor suhu"] --> CTRL
+    BTN["Tombol UP / DOWN"] --> BUTTON
+    subgraph C1["Core 1"]
+        CTRL["ControlTask<br/>PID"]
+        BUTTON["ButtonTask"]
+    end
+    STATE[("State bersama<br/>mutex")]
+    subgraph C0["Core 0"]
+        DISP["DisplayTask"]
+        NET["NetworkTask"]
+    end
+    CTRL <--> STATE
+    BUTTON --> STATE
+    STATE --> DISP --> LCD["LCD 16x2"]
+    STATE <--> NET <--> WEB["Web dashboard"]
+    NET --> NVS[("NVS flash")]
+    CTRL --> SSR["SSR heater"]
+```
+
+---
+
 ## Spesifikasi & Pinout
 
 Board target: `esp32doit-devkit-v1` (Arduino framework via PlatformIO).
